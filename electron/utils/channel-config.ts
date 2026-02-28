@@ -209,6 +209,16 @@ export async function saveChannelConfig(
         enabled: transformedConfig.enabled ?? true,
     };
 
+    // When using QQ Bot, ensure session tools can see channel sessions (agent-scoped).
+    // Without this, "message failed: to required" may occur when replying from default session.
+    if (channelType === 'qqbot') {
+        const tools = (currentConfig.tools as Record<string, unknown>) ?? {};
+        const sessions = (tools.sessions as Record<string, unknown>) ?? {};
+        if (sessions.visibility !== 'agent' && sessions.visibility !== 'all') {
+            currentConfig.tools = { ...tools, sessions: { ...sessions, visibility: 'agent' } };
+        }
+    }
+
     await writeOpenClawConfig(currentConfig);
     logger.info('Channel config saved', {
         channelType,

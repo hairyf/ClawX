@@ -250,11 +250,22 @@ function registerCronHandlers(gatewayManager: GatewayManager): void {
   }) => {
     try {
       // Transform frontend input to Gateway cron.add format
-      // For Discord, the recipient must be prefixed with "channel:" or "user:"
+      // Discord: recipient must be prefixed with "channel:" or "user:"
+      // QQ Bot: recipient must be "qqbot:c2c:openid" (私聊) or "qqbot:group:groupid" (群聊)
       const recipientId = input.target.channelId;
-      const deliveryTo = input.target.channelType === 'discord' && recipientId
-        ? `channel:${recipientId}`
-        : recipientId;
+      let deliveryTo = recipientId;
+      if (recipientId) {
+        if (input.target.channelType === 'discord') {
+          deliveryTo = `channel:${recipientId}`;
+        } else if (input.target.channelType === 'qqbot') {
+          // Raw openid/groupid must be prefixed; group format may be "group:123456"
+          deliveryTo = recipientId.startsWith('qqbot:')
+            ? recipientId
+            : recipientId.toLowerCase().startsWith('group:')
+              ? `qqbot:group:${recipientId.slice(6)}`
+              : `qqbot:c2c:${recipientId}`;
+        }
+      }
 
       const gatewayInput = {
         name: input.name,

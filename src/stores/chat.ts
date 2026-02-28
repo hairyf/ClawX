@@ -923,7 +923,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const result = await window.electron.ipcRenderer.invoke(
         'gateway:rpc',
         'sessions.list',
-        { limit: 50 }
+        { limit: 80, includeGlobal: true, includeUnknown: true, agentId: 'main' }
       ) as { success: boolean; result?: Record<string, unknown>; error?: string };
 
       if (result.success && result.result) {
@@ -1270,13 +1270,28 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
       if (!result.success) {
         clearHistoryPoll();
-        set({ error: result.error || 'Failed to send message', sending: false });
+        let errMsg = result.error || 'Failed to send message';
+        // QQ Bot: "Unknown target" / "to required" often means wrong session or target format
+        if (
+          (errMsg.includes('Unknown target') || errMsg.includes('to required')) &&
+          (currentSessionKey.includes('qqbot') || errMsg.toLowerCase().includes('qq bot'))
+        ) {
+          errMsg += ' 请确保在收到该 QQ 消息的会话中回复，而非默认会话。';
+        }
+        set({ error: errMsg, sending: false });
       } else if (result.result?.runId) {
         set({ activeRunId: result.result.runId });
       }
     } catch (err) {
       clearHistoryPoll();
-      set({ error: String(err), sending: false });
+      let errMsg = String(err);
+      if (
+        (errMsg.includes('Unknown target') || errMsg.includes('to required')) &&
+        (get().currentSessionKey.includes('qqbot') || errMsg.toLowerCase().includes('qq bot'))
+      ) {
+        errMsg += ' 请确保在收到该 QQ 消息的会话中回复，而非默认会话。';
+      }
+      set({ error: errMsg, sending: false });
     }
   },
 
