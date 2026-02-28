@@ -3,7 +3,7 @@
  * Registers all IPC handlers for main-renderer communication
  */
 import { ipcMain, BrowserWindow, shell, dialog, app, nativeImage } from 'electron';
-import { existsSync, cpSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, cpSync, mkdirSync, rmSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, extname, basename } from 'node:path';
 import crypto from 'node:crypto';
@@ -22,7 +22,7 @@ import {
   getAllProvidersWithKeyInfo,
   type ProviderConfig,
 } from '../utils/secure-storage';
-import { getOpenClawStatus, getOpenClawDir, getOpenClawConfigDir, getOpenClawSkillsDir, ensureDir } from '../utils/paths';
+import { getOpenClawStatus, getOpenClawDir, getOpenClawConfigDir, getOpenClawSkillsDir, getOpenClawResolvedDir, ensureDir } from '../utils/paths';
 import { getOpenClawCliCommand, installOpenClawCliMac } from '../utils/openclaw-cli';
 import { getSetting } from '../utils/store';
 import {
@@ -653,6 +653,71 @@ function registerOpenClawHandlers(gatewayManager: GatewayManager): void {
     }
   }
 
+  async function ensureQqbotPluginInstalled(): Promise<{ installed: boolean; warning?: string }> {
+    const extensionsDir = join(homedir(), '.openclaw', 'extensions');
+    const isQqbotInstalled = (): boolean => {
+      if (!existsSync(extensionsDir)) return false;
+      try {
+        for (const name of readdirSync(extensionsDir)) {
+          const manifestPath = join(extensionsDir, name, 'openclaw.plugin.json');
+          if (!existsSync(manifestPath)) continue;
+          const manifest = JSON.parse(readFileSync(manifestPath, 'utf-8')) as { channels?: string[]; id?: string };
+          if (manifest.channels?.includes('qqbot') || manifest.id === 'qqbot') return true;
+        }
+      } catch {
+        /* ignore */
+      }
+      return false;
+    };
+
+    if (isQqbotInstalled()) {
+      logger.info('QQ Bot plugin already installed');
+      return { installed: true };
+    }
+
+    const status = getOpenClawStatus();
+    if (!status.packageExists || !existsSync(status.entryPath)) {
+      return {
+        installed: false,
+        warning: 'OpenClaw not found. Please install OpenClaw first.',
+      };
+    }
+
+    const { exec } = await import('child_process');
+    const openclawPath = getOpenClawResolvedDir();
+
+    try {
+      await new Promise<void>((resolve, reject) => {
+        exec(
+          'node openclaw.mjs plugins install @sliverp/qqbot@latest',
+          { cwd: openclawPath, encoding: 'utf-8', timeout: 120000 },
+          (err, stdout, stderr) => {
+            if (err) {
+              const msg = stderr || stdout || err.message;
+              reject(new Error(msg || 'QQ Bot plugin install failed'));
+            } else {
+              resolve();
+            }
+          },
+        );
+      });
+
+      if (!isQqbotInstalled()) {
+        return { installed: false, warning: 'QQ Bot plugin install completed but manifest not found.' };
+      }
+
+      logger.info('QQ Bot plugin installed successfully');
+      return { installed: true };
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      logger.warn('Failed to install QQ Bot plugin:', error);
+      return {
+        installed: false,
+        warning: `QQ Bot plugin install failed: ${msg}`,
+      };
+    }
+  }
+
   // Get OpenClaw package status
   ipcMain.handle('openclaw:status', () => {
     const status = getOpenClawStatus();
@@ -719,6 +784,22 @@ function registerOpenClawHandlers(gatewayManager: GatewayManager): void {
           };
         }
         saveChannelConfig(channelType, config);
+        return {
+          success: true,
+          pluginInstalled: installResult.installed,
+          warning: installResult.warning,
+        };
+      }
+      if (channelType === 'qqbot') {
+        const installResult = await ensureQqbotPluginInstalled();
+        if (!installResult.installed) {
+          return {
+            success: false,
+            error: installResult.warning || 'QQ Bot plugin install failed',
+          };
+        }
+        await saveChannelConfig(channelType, config);
+        gatewayManager.debouncedRestart();
         return {
           success: true,
           pluginInstalled: installResult.installed,

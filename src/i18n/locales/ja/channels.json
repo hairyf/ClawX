@@ -72,6 +72,27 @@
                 "@userinfobot からユーザーIDを取得し、以下に貼り付けます"
             ]
         },
+        "qqbot": {
+            "description": "QQ オープンプラットフォーム Bot API 経由で QQ ボットに接続。C2C プライベートチャット、グループ @メッセージ、チャンネルメッセージをサポート",
+            "docsUrl": "https://github.com/sliverp/qqbot",
+            "fields": {
+                "appId": {
+                    "label": "App ID",
+                    "placeholder": "QQ ボットの App ID"
+                },
+                "clientSecret": {
+                    "label": "App Secret (AppSecret)",
+                    "placeholder": "QQ ボットの AppSecret"
+                }
+            },
+            "instructions": [
+                "保存時に qqbot プラグインが自動インストールされます（要ネットワーク）",
+                "QQ オープンプラットフォームで登録し QQ ボットを作成",
+                "ボット管理ページで AppID と AppSecret を取得",
+                "サンドボックス設定でテストメンバーを追加し、QQ でスキャンしてボットを追加",
+                "以下に AppID と AppSecret を入力"
+            ]
+        },
         "discord": {
             "description": "Developer Portal からのボットトークンを使用して Discord に接続します",
             "fields": {

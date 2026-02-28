@@ -86,33 +86,21 @@ export async function saveChannelConfig(
 ): Promise<void> {
     const currentConfig = await readOpenClawConfig();
 
-    // DingTalk is a channel plugin; make sure it's explicitly allowed.
+    // DingTalk and qqbot are channel plugins; ensure they're explicitly allowed.
     // Newer OpenClaw versions may not load non-bundled plugins when allowlist is empty.
-    if (channelType === 'dingtalk') {
-        if (!currentConfig.plugins) {
-            currentConfig.plugins = {};
-        }
-        currentConfig.plugins.enabled = true;
-        const allow = Array.isArray(currentConfig.plugins.allow)
-            ? currentConfig.plugins.allow as string[]
-            : [];
-        if (!allow.includes('dingtalk')) {
-            currentConfig.plugins.allow = [...allow, 'dingtalk'];
-        }
-    }
-
-    // DingTalk is a channel plugin; make sure it's explicitly allowed.
-    // Newer OpenClaw versions may not load non-bundled plugins when allowlist is empty.
-    if (channelType === 'dingtalk') {
-        if (!currentConfig.plugins) {
-            currentConfig.plugins = {};
-        }
-        currentConfig.plugins.enabled = true;
-        const allow = Array.isArray(currentConfig.plugins.allow)
-            ? currentConfig.plugins.allow as string[]
-            : [];
-        if (!allow.includes('dingtalk')) {
-            currentConfig.plugins.allow = [...allow, 'dingtalk'];
+    for (const pluginChannel of ['dingtalk', 'qqbot']) {
+        if (channelType === pluginChannel) {
+            if (!currentConfig.plugins) {
+                currentConfig.plugins = {};
+            }
+            currentConfig.plugins.enabled = true;
+            const allow = Array.isArray(currentConfig.plugins.allow)
+                ? currentConfig.plugins.allow as string[]
+                : [];
+            if (!allow.includes(pluginChannel)) {
+                currentConfig.plugins.allow = [...allow, pluginChannel];
+            }
+            break;
         }
     }
 
@@ -271,6 +259,11 @@ export async function getChannelFormValues(channelType: string): Promise<Record<
                 values[key] = value;
             }
         }
+    } else if (channelType === 'qqbot') {
+        if (saved.appId != null) values.appId = String(saved.appId);
+        if (saved.clientSecret != null && typeof saved.clientSecret === 'string') {
+            values.clientSecret = saved.clientSecret;
+        }
     } else {
         for (const [key, value] of Object.entries(saved)) {
             if (typeof value === 'string' && key !== 'enabled') {
@@ -397,9 +390,31 @@ export async function validateChannelCredentials(
             return validateDiscordCredentials(config);
         case 'telegram':
             return validateTelegramCredentials(config);
+        case 'qqbot':
+            return validateQqbotCredentials(config);
         default:
             return { valid: true, errors: [], warnings: ['No online validation available for this channel type.'] };
     }
+}
+
+async function validateQqbotCredentials(
+    config: Record<string, string>
+): Promise<CredentialValidationResult> {
+    const appId = config.appId?.trim();
+    const clientSecret = config.clientSecret?.trim();
+
+    if (!appId) {
+        return { valid: false, errors: ['App ID is required'], warnings: [] };
+    }
+    if (!clientSecret) {
+        return { valid: false, errors: ['App Secret is required'], warnings: [] };
+    }
+
+    return {
+        valid: true,
+        errors: [],
+        warnings: ['No online validation available for this channel type.'],
+    };
 }
 
 async function validateDiscordCredentials(
@@ -570,6 +585,16 @@ export async function validateChannelConfig(channelType: string): Promise<Valida
             const allowedUsers = telegramConfig?.allowFrom as string[] | undefined;
             if (!allowedUsers || allowedUsers.length === 0) {
                 result.errors.push('Telegram: Allowed User IDs are required');
+                result.valid = false;
+            }
+        } else if (channelType === 'qqbot') {
+            const qqbotConfig = config.channels?.qqbot;
+            if (!qqbotConfig?.appId) {
+                result.errors.push('QQ Bot: App ID is required');
+                result.valid = false;
+            }
+            if (!qqbotConfig?.clientSecret) {
+                result.errors.push('QQ Bot: App Secret (clientSecret) is required');
                 result.valid = false;
             }
         }

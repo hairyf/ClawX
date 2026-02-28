@@ -73,6 +73,27 @@
                 "Get your User ID from @userinfobot and paste it below"
             ]
         },
+        "qqbot": {
+            "description": "Connect QQ Bot via QQ Open Platform Bot API. Supports C2C private chat, group @messages, and channel messages",
+            "docsUrl": "https://github.com/sliverp/qqbot",
+            "fields": {
+                "appId": {
+                    "label": "App ID",
+                    "placeholder": "Your QQ Bot App ID"
+                },
+                "clientSecret": {
+                    "label": "App Secret (AppSecret)",
+                    "placeholder": "Your QQ Bot AppSecret"
+                }
+            },
+            "instructions": [
+                "The qqbot plugin will be installed automatically when you save (requires network)",
+                "Register on QQ Open Platform and create a QQ Bot",
+                "Get AppID and AppSecret from the bot management page",
+                "Add test members in sandbox config and add the bot via QQ scan",
+                "Enter AppID and AppSecret below"
+            ]
+        },
         "discord": {
             "description": "Connect Discord using a bot token from Developer Portal",
             "docsUrl": "https://docs.openclaw.ai/channels/discord#how-to-create-your-own-bot",
