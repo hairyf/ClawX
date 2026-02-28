@@ -1,0 +1,40 @@
+diff --git a/dist/exec-TIZD7ZZn.js b/dist/exec-TIZD7ZZn.js
+index b9335d93d20f1d01840905694c92eeed21e89b1e..ca8e5652a6aba8d8312987b8206bba82f157ddd7 100644
+--- a/dist/exec-TIZD7ZZn.js
++++ b/dist/exec-TIZD7ZZn.js
+@@ -140,8 +140,14 @@ function resolveCommand(command) {
+ 	].includes(basename)) return `${command}.cmd`;
+ 	return command;
+ }
++/**
++ * On Windows, spawning .cmd/.bat files without shell causes EINVAL (Node CVE-2024-27980).
++ * See: https://github.com/openclaw/openclaw/issues/7631
++ */
+ function shouldSpawnWithShell(params) {
+-	return false;
++	if (params.platform !== "win32") return false;
++	const cmd = (params.resolvedCommand || "").toLowerCase();
++	return cmd.endsWith(".cmd") || cmd.endsWith(".bat");
+ }
+ async function runExec(command, args, opts = 1e4) {
+ 	const options = typeof opts === "number" ? {
+diff --git a/dist/workspace-jH04VzX-.js b/dist/workspace-jH04VzX-.js
+index b0075bebd5de8d399c79310a077e198760d40f3a..fd1bbe3c93471b361b501131c468be4175c4232c 100644
+--- a/dist/workspace-jH04VzX-.js
++++ b/dist/workspace-jH04VzX-.js
+@@ -146,8 +146,14 @@ function resolveCommand(command) {
+ 	].includes(basename)) return `${command}.cmd`;
+ 	return command;
+ }
++/**
++ * On Windows, spawning .cmd/.bat files without shell causes EINVAL (Node CVE-2024-27980).
++ * See: https://github.com/openclaw/openclaw/issues/7631
++ */
+ function shouldSpawnWithShell(params) {
+-	return false;
++	if (params.platform !== "win32") return false;
++	const cmd = (params.resolvedCommand || "").toLowerCase();
++	return cmd.endsWith(".cmd") || cmd.endsWith(".bat");
+ }
+ async function runExec(command, args, opts = 1e4) {
+ 	const options = typeof opts === "number" ? {
