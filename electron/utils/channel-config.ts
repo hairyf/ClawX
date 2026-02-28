@@ -86,9 +86,9 @@ export async function saveChannelConfig(
 ): Promise<void> {
     const currentConfig = await readOpenClawConfig();
 
-    // DingTalk is a channel plugin; make sure it's explicitly allowed.
+    // DingTalk and QQ are channel plugins; ensure they're explicitly allowed.
     // Newer OpenClaw versions may not load non-bundled plugins when allowlist is empty.
-    if (channelType === 'dingtalk') {
+    if (channelType === 'dingtalk' || channelType === 'qq') {
         if (!currentConfig.plugins) {
             currentConfig.plugins = {};
         }
@@ -96,24 +96,16 @@ export async function saveChannelConfig(
         const allow = Array.isArray(currentConfig.plugins.allow)
             ? currentConfig.plugins.allow as string[]
             : [];
-        if (!allow.includes('dingtalk')) {
-            currentConfig.plugins.allow = [...allow, 'dingtalk'];
+        if (!allow.includes(channelType)) {
+            currentConfig.plugins.allow = [...allow, channelType];
         }
-    }
-
-    // DingTalk is a channel plugin; make sure it's explicitly allowed.
-    // Newer OpenClaw versions may not load non-bundled plugins when allowlist is empty.
-    if (channelType === 'dingtalk') {
-        if (!currentConfig.plugins) {
-            currentConfig.plugins = {};
+        if (!currentConfig.plugins.entries) {
+            currentConfig.plugins.entries = {};
         }
-        currentConfig.plugins.enabled = true;
-        const allow = Array.isArray(currentConfig.plugins.allow)
-            ? currentConfig.plugins.allow as string[]
-            : [];
-        if (!allow.includes('dingtalk')) {
-            currentConfig.plugins.allow = [...allow, 'dingtalk'];
-        }
+        currentConfig.plugins.entries[channelType] = {
+            ...currentConfig.plugins.entries[channelType],
+            enabled: true,
+        };
     }
 
     // Plugin-based channels (e.g. WhatsApp) go under plugins.entries, not channels
@@ -202,9 +194,12 @@ export async function saveChannelConfig(
         const existingConfig = currentConfig.channels[channelType] || {};
         transformedConfig.dmPolicy = transformedConfig.dmPolicy ?? existingConfig.dmPolicy ?? 'open';
 
-        let allowFrom = transformedConfig.allowFrom ?? existingConfig.allowFrom ?? ['*'];
-        if (!Array.isArray(allowFrom)) {
-            allowFrom = [allowFrom];
+        let allowFrom: string[] = ['*'];
+        const raw = transformedConfig.allowFrom ?? existingConfig.allowFrom;
+        if (Array.isArray(raw)) {
+            allowFrom = raw as string[];
+        } else if (typeof raw === 'string') {
+            allowFrom = [raw];
         }
 
         if (transformedConfig.dmPolicy === 'open' && !allowFrom.includes('*')) {
@@ -271,6 +266,10 @@ export async function getChannelFormValues(channelType: string): Promise<Record<
                 values[key] = value;
             }
         }
+    } else if (channelType === 'qq') {
+        if (saved.wsUrl && typeof saved.wsUrl === 'string') values.wsUrl = saved.wsUrl;
+        if (saved.accessToken && typeof saved.accessToken === 'string') values.accessToken = saved.accessToken;
+        if (saved.admins && typeof saved.admins === 'string') values.admins = saved.admins;
     } else {
         for (const [key, value] of Object.entries(saved)) {
             if (typeof value === 'string' && key !== 'enabled') {
@@ -397,6 +396,8 @@ export async function validateChannelCredentials(
             return validateDiscordCredentials(config);
         case 'telegram':
             return validateTelegramCredentials(config);
+        case 'qq':
+            return validateQQCredentials(config);
         default:
             return { valid: true, errors: [], warnings: ['No online validation available for this channel type.'] };
     }
@@ -508,6 +509,19 @@ async function validateTelegramCredentials(
     }
 }
 
+async function validateQQCredentials(
+    config: Record<string, string>
+): Promise<CredentialValidationResult> {
+    const wsUrl = config.wsUrl?.trim();
+    if (!wsUrl) {
+        return { valid: false, errors: ['WebSocket 地址 (wsUrl) 为必填项'], warnings: [] };
+    }
+    if (!/^wss?:\/\/.+/.test(wsUrl)) {
+        return { valid: false, errors: ['WebSocket 地址需以 ws:// 或 wss:// 开头'], warnings: [] };
+    }
+    return { valid: true, errors: [], warnings: ['无法在线验证 WebSocket 连接，保存后请检查网关日志确认连接状态'] };
+}
+
 export async function validateChannelConfig(channelType: string): Promise<ValidationResult> {
     const { exec } = await import('child_process');
 
@@ -570,6 +584,12 @@ export async function validateChannelConfig(channelType: string): Promise<Valida
             const allowedUsers = telegramConfig?.allowFrom as string[] | undefined;
             if (!allowedUsers || allowedUsers.length === 0) {
                 result.errors.push('Telegram: Allowed User IDs are required');
+                result.valid = false;
+            }
+        } else if (channelType === 'qq') {
+            const qqConfig = config.channels?.qq;
+            if (!qqConfig?.wsUrl) {
+                result.errors.push('QQ: WebSocket 地址 (wsUrl) 为必填项');
                 result.valid = false;
             }
         }

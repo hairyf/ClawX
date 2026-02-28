@@ -18,7 +18,8 @@ export type ChannelType =
   | 'line'
   | 'msteams'
   | 'googlechat'
-  | 'mattermost';
+  | 'mattermost'
+  | 'qq';
 
 /**
  * Channel connection status
@@ -90,6 +91,7 @@ export const CHANNEL_ICONS: Record<ChannelType, string> = {
   msteams: '👔',
   googlechat: '💭',
   mattermost: '💠',
+  qq: '🐧',
 };
 
 /**
@@ -108,6 +110,7 @@ export const CHANNEL_NAMES: Record<ChannelType, string> = {
   msteams: 'Microsoft Teams',
   googlechat: 'Google Chat',
   mattermost: 'Mattermost',
+  qq: 'QQ (NapCat)',
 };
 
 /**
@@ -490,13 +493,54 @@ export const CHANNEL_META: Record<ChannelType, ChannelMeta> = {
     ],
     isPlugin: true,
   },
+  qq: {
+    id: 'qq',
+    name: 'QQ (NapCat)',
+    icon: '🐧',
+    description: 'channels:meta.qq.description',
+    connectionType: 'token',
+    docsUrl: 'channels:meta.qq.docsUrl',
+    configFields: [
+      {
+        key: 'wsUrl',
+        label: 'channels:meta.qq.fields.wsUrl.label',
+        type: 'text',
+        placeholder: 'channels:meta.qq.fields.wsUrl.placeholder',
+        required: true,
+        description: 'channels:meta.qq.fields.wsUrl.description',
+      },
+      {
+        key: 'accessToken',
+        label: 'channels:meta.qq.fields.accessToken.label',
+        type: 'password',
+        placeholder: 'channels:meta.qq.fields.accessToken.placeholder',
+        required: false,
+        description: 'channels:meta.qq.fields.accessToken.description',
+      },
+      {
+        key: 'admins',
+        label: 'channels:meta.qq.fields.admins.label',
+        type: 'text',
+        placeholder: 'channels:meta.qq.fields.admins.placeholder',
+        required: false,
+        description: 'channels:meta.qq.fields.admins.description',
+      },
+    ],
+    instructions: [
+      'channels:meta.qq.instructions.0',
+      'channels:meta.qq.instructions.1',
+      'channels:meta.qq.instructions.2',
+      'channels:meta.qq.instructions.3',
+    ],
+    isPlugin: true,
+  },
 };
 
 /**
  * Get primary supported channels (non-plugin, commonly used)
  */
 export function getPrimaryChannels(): ChannelType[] {
-  return ['telegram', 'discord', 'whatsapp', 'dingtalk', 'feishu'];
+  return ['telegram', 'discord', 'whatsapp', 'dingtalk', 'feishu', 'qq'];
 }
 
 /**

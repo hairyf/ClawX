@@ -290,6 +290,33 @@
                 "创建一个新的 Bot 账户",
                 "复制访问令牌"
             ]
+        },
+        "qq": {
+            "description": "通过 OneBot v11 协议（NapCat 等）连接 QQ 群聊与私聊",
+            "docsUrl": "https://github.com/constansino/openclaw_qq",
+            "fields": {
+                "wsUrl": {
+                    "label": "WebSocket 地址",
+                    "placeholder": "ws://127.0.0.1:3001",
+                    "description": "NapCat 或 Lagrange 的正向 WebSocket 地址"
+                },
+                "accessToken": {
+                    "label": "访问令牌 (可选)",
+                    "placeholder": "OneBot 鉴权 Token",
+                    "description": "若 OneBot 服务端设置了 access_token 则必填"
+                },
+                "admins": {
+                    "label": "管理员 QQ 号 (可选)",
+                    "placeholder": "例如 123456789, 987654321",
+                    "description": "逗号分隔，用于 /status、/kick 等管理员指令权限"
+                }
+            },
+            "instructions": [
+                "在 OpenClaw 扩展目录安装 openclaw_qq 插件 (git clone)",
+                "部署 NapCat 或 Lagrange 等 OneBot v11 服务端",
+                "将 message_post_format 设为 array",
+                "在下方填写 WebSocket 地址"
+            ]
         }
     },
     "viewDocs": "查看文档"

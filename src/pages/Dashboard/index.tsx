@@ -22,6 +22,7 @@ import { useChannelsStore } from '@/stores/channels';
 import { useSkillsStore } from '@/stores/skills';
 import { useSettingsStore } from '@/stores/settings';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { CHANNEL_ICONS } from '@/types/channel';
 import { useTranslation } from 'react-i18next';
 
 export function Dashboard() {
@@ -220,9 +221,7 @@ export function Dashboard() {
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-lg">
-                        {channel.type === 'whatsapp' && '📱'}
-                        {channel.type === 'telegram' && '✈️'}
-                        {channel.type === 'discord' && '🎮'}
+                        {CHANNEL_ICONS[channel.type] ?? '📡'}
                       </span>
                       <div>
                         <p className="font-medium">{channel.name}</p>

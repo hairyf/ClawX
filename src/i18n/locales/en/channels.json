@@ -290,6 +290,33 @@
                 "Create a new Bot Account",
                 "Copy the access token"
             ]
+        },
+        "qq": {
+            "description": "Connect QQ groups and DMs via OneBot v11 protocol (NapCat, Lagrange, etc.)",
+            "docsUrl": "https://github.com/constansino/openclaw_qq",
+            "fields": {
+                "wsUrl": {
+                    "label": "WebSocket URL",
+                    "placeholder": "ws://127.0.0.1:3001",
+                    "description": "Forward WebSocket URL from NapCat or Lagrange"
+                },
+                "accessToken": {
+                    "label": "Access Token (optional)",
+                    "placeholder": "OneBot auth token",
+                    "description": "Required if your OneBot server has access_token set"
+                },
+                "admins": {
+                    "label": "Admin QQ IDs (optional)",
+                    "placeholder": "e.g. 123456789, 987654321",
+                    "description": "Comma-separated, for /status, /kick admin commands"
+                }
+            },
+            "instructions": [
+                "Install openclaw_qq plugin in OpenClaw extensions (git clone)",
+                "Deploy NapCat or Lagrange OneBot v11 server",
+                "Set message_post_format to array",
+                "Enter WebSocket URL below"
+            ]
         }
     },
     "viewDocs": "View Documentation"

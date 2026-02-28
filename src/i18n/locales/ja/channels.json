@@ -279,6 +279,33 @@
                 "新しい Bot アカウントを作成します",
                 "アクセストークンをコピーします"
             ]
+        },
+        "qq": {
+            "description": "OneBot v11 プロトコル（NapCat など）経由で QQ グループとDMに接続します",
+            "docsUrl": "https://github.com/constansino/openclaw_qq",
+            "fields": {
+                "wsUrl": {
+                    "label": "WebSocket URL",
+                    "placeholder": "ws://127.0.0.1:3001",
+                    "description": "NapCat または Lagrange の正向 WebSocket アドレス"
+                },
+                "accessToken": {
+                    "label": "アクセストークン（任意）",
+                    "placeholder": "OneBot 認証トークン",
+                    "description": "OneBot サーバーで access_token が設定されている場合は必須"
+                },
+                "admins": {
+                    "label": "管理者 QQ 番号（任意）",
+                    "placeholder": "例: 123456789, 987654321",
+                    "description": "カンマ区切り。/status、/kick 等の管理者コマンド用"
+                }
+            },
+            "instructions": [
+                "OpenClaw 拡張ディレクトリに openclaw_qq プラグインをインストール（git clone）",
+                "NapCat または Lagrange などの OneBot v11 サーバーをデプロイ",
+                "message_post_format を array に設定",
+                "以下に WebSocket URL を入力"
+            ]
         }
     },
     "viewDocs": "ドキュメントを表示"
